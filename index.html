@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeCraft — Платформа обмена проектами</title>
+    <style>
+        :root {
+            --accent-pink: #ff477e;
+            --accent-pink-hover: #ff0055;
+            --accent-neon: #00f2fe;
+            --accent-cyan: #4facfe;
+            --card-border: rgba(255, 255, 255, 0.15);
+            --text-main: #ffffff;
+            --text-dim: #b3b3b3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #08070d;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- СТРАНИЦА 1: ЖИВОЙ ФОН (САКУРА И САМУРАЙ) --- */
+        .page-sakura {
+            display: block;
+        }
+
+        .bg-sakura-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(to bottom, rgba(12, 10, 18, 0.4), rgba(12, 10, 18, 0.9)),
+                        url('https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;
+        }
+
+        .samurai-aura {
+            position: absolute;
+            bottom: 0;
+            right: 5%;
+            width: 450px;
+            height: 650px;
+            background: url('https://cdn-icons-png.flaticon.com/512/3504/3504958.png') no-repeat center/contain;
+            opacity: 0.25;
+            filter: drop-shadow(0 0 20px var(--accent-pink));
+            animation: floatSamurai 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatSamurai {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        #sakuraCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* --- СТРАНИЦА 2: ЖИВОЙ ФОН (КИБЕРПАНК КАНВАС) --- */
+        .page-dashboard {
+            display: none;
+        }
+
+        .bg-cyber-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #0f172a 0%, #05050b 100%);
+        }
+
+        #cyberCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* --- ШАПКА --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: rgba(12, 10, 18, 0.65);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .logo span { color: var(--accent-pink); }
+        .logo-cyber span { color: var(--accent-neon); }
+
+        .btn-auth {
+            background: var(--accent-pink);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 71, 126, 0.4);
+        }
+
+        .btn-auth:hover {
+            background: var(--accent-pink-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(255, 71, 126, 0.7);
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 8px 18px;
+            border-radius: 30px;
+            border: 1px solid var(--card-border);
+        }
+
+        .user-badge .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* --- ОСНОВНОЙ КОНТЕНТ --- */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .hero-title p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        /* --- СЕТКА КАРТОЧЕК --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 22px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-pink);
+            box-shadow: 0 8px 25px rgba(255, 71, 126, 0.25);
+        }
+
+        .page-dashboard .card:hover {
+            border-color: var(--accent-neon);
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.25);
+        }
+
+        .card-tag {
+            align-self: flex-start;
+            background: rgba(255, 71, 126, 0.2);
+            color: var(--accent-pink);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .page-dashboard .card-tag {
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--accent-neon);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* Блок информации под ячейкой */
+        .author-box {
+            border-top: 1px solid var(--card-border);
+            padding-top: 14px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .author-name {
+            font-weight: 700;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+
+        .author-info-item {
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .author-tg-link {
+            color: var(--accent-neon);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .page-sakura .author-tg-link {
+            color: var(--accent-pink);
+        }
+
+        /* --- МОДАЛЬНЫЕ ОКНА --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: #120e1e;
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            box-shadow: 0 0 35px rgba(0, 0, 0, 0.9);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .modal-close:hover { color: #fff; }
+
+        .auth-banner {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .auth-banner h2 {
+            font-size: 1.7rem;
+            color: var(--accent-pink);
+            margin-bottom: 6px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group select option {
+            background: #120e1e;
+            color: #fff;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--accent-pink);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-pink), #ff0055);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 71, 126, 0.4);
+        }
+
+        .btn-submit-cyber {
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-cyan));
+            color: #000;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 71, 126, 0.7);
+        }
+
+        .btn-tg-contact {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px;
+            background: #0088cc;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn-tg-contact:hover {
+            background: #00a0e9;
+            box-shadow: 0 0 15px rgba(0, 136, 204, 0.5);
+        }
+
+        .add-project-btn {
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-cyan));
+            color: #000;
+            font-weight: bold;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .add-project-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= СТРАНИЦА 1: ГОСТЕВАЯ (САКУРА И САМУРАЙ) ================= -->
+    <div id="pageSakura" class="page-sakura">
+        <div class="bg-sakura-container">
+            <canvas id="sakuraCanvas"></canvas>
+            <div class="samurai-aura"></div>
+        </div>
+
+        <header>
+            <div class="logo">Trade<span>Craft</span></div>
+            <button class="btn-auth" onclick="openModal('regModal')">Регистрация</button>
+        </header>
+
+        <div class="container">
+            <div class="hero-title">
+                <h1>Платформа обмена проектами</h1>
+                <p>Предлагайте свои ТГ-боты, 3D-модели Blender, сайты и программы в обмен на другие проекты</p>
+            </div>
+
+            <div class="grid">
+                <div class="card" onclick="openProject('Telegram Бот-магазин', 'Готовый бот на Python (Aiogram 3) с подсистемой оплаты и админкой. Ищу обмен на качественную 3D модель авто.', 'Алексей', 'Иванов', '+7 (999) 111-22-33', 'alex_dev', 'Россия')">
+                    <div>
+                        <span class="card-tag">TG Bot</span>
+                        <h3 class="card-title">Telegram Бот-магазин</h3>
+                        <p class="card-desc">Бот автопродаж цифровых товаров с готовой базой данных и админкой.</p>
+                    </div>
+                    <div class="author-box">
+                        <div class="author-name">Алексей Иванов</div>
+                        <div class="author-info-item">🌍 Россия</div>
+                        <div class="author-info-item">📞 +7 (999) 111-22-33</div>
+                        <div class="author-info-item">✈️ <a href="https://t.me/alex_dev" target="_blank" class="author-tg-link">@alex_dev</a></div>
+                    </div>
+                </div>
+
+                <div class="card" onclick="openProject('Киберпанк Самурай 3D', 'Высокополигональная модель самурая для Blender (FBX, OBJ, Blend). Обменяю на парсеры или ботов.', 'Дмитрий', 'Смирнов', '+7 (999) 222-33-44', 'blender_master', 'Казахстан')">
+                    <div>
+                        <span class="card-tag">3D Model</span>
+                        <h3 class="card-title">Киберпанк Самурай 3D</h3>
+                        <p class="card-desc">Детализированная 3D модель с риггингом персонажа и текстурами 4K.</p>
+                    </div>
+                    <div class="author-box">
+                        <div class="author-name">Дмитрий Смирнов</div>
+                        <div class="author-info-item">🌍 Казахстан</div>
+                        <div class="author-info-item">📞 +7 (999) 222-33-44</div>
+                        <div class="author-info-item">✈️ <a href="https://t.me/blender_master" target="_blank" class="author-tg-link">@blender_master</a></div>
+                    </div>
+                </div>
+
+                <div class="card" onclick="openProject('Лендинг Портфолио', 'Современный чистый HTML/CSS/JS шаблон для разработчика. Хочу обменять на Python скрипты.', 'Иван', 'Петров', '+7 (999) 333-44-55', 'ivan_web', 'Узбекистан')">
+                    <div>
+                        <span class="card-tag">Сайт</span>
+                        <h3 class="card-title">Лендинг Портфолио</h3>
+                        <p class="card-desc">Адаптивный фронтенд сайт-портфолио с анимациями и модальными окнами.</p>
+                    </div>
+                    <div class="author-box">
+                        <div class="author-name">Иван Петров</div>
+                        <div class="author-info-item">🌍 Узбекистан</div>
+                        <div class="author-info-item">📞 +7 (999) 333-44-55</div>
+                        <div class="author-info-item">✈️ <a href="https://t.me/ivan_web" target="_blank" class="author-tg-link">@ivan_web</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= СТРАНИЦА 2: ЛИЧНЫЙ КАБИНЕТ (КИБЕРПАНК СЕТКА) ================= -->
+    <div id="pageDashboard" class="page-dashboard">
+        <div class="bg-cyber-container">
+            <canvas id="cyberCanvas"></canvas>
+        </div>
+
+        <header>
+            <div class="logo logo-cyber">Trade<span>Cyber</span></div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="add-project-btn" onclick="openModal('addProjectModal')">+ Выставить проект</button>
+                <div class="user-badge">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <span id="userNameHeader" style="font-weight: 600;">Пользователь</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="hero-title">
+                <h1>Добро пожаловать в закрытый клуб трейдинга!</h1>
+                <p>Вы успешно вошли. Выбирайте проект и связывайтесь с разработчиками напрямую через Telegram</p>
+            </div>
+
+            <div class="grid" id="dashboardGrid">
+                <!-- Карточки создаются через JS -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= МОДАЛЬНОЕ ОКНО РЕГИСТРАЦИИ ================= -->
+    <div class="modal-overlay" id="regModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('regModal')">&times;</button>
+            <div class="auth-banner">
+                <h2>пора присоединяться к нам</h2>
+                <p style="color: var(--text-dim); font-size: 0.85rem;">Заполните данные для доступа к платформе</p>
+            </div>
+            <form id="regForm" onsubmit="handleRegistration(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Имя</label>
+                        <input type="text" id="regName" placeholder="Александр" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Фамилия</label>
+                        <input type="text" id="regSurname" placeholder="Казаков" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Страна</label>
+                    <select id="regCountry" required>
+                        <option value="Россия">Россия</option>
+                        <option value="Узбекистан">Узбекистан</option>
+                        <option value="Казахстан">Казахстан</option>
+                        <option value="Беларусь">Беларусь</option>
+                        <option value="Кыргызстан">Кыргызстан</option>
+                        <option value="Другая страна">Другая страна</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Номер телефона</label>
+                    <input type="tel" id="regPhone" placeholder="+7 (999) 000-00-00" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Юзернейм в Telegram (без @)</label>
+                    <input type="text" id="regTg" placeholder="your_telegram_username" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ СВОЕГО ПРОЕКТА ================= -->
+    <div class="modal-overlay" id="addProjectModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('addProjectModal')">&times;</button>
+            <div class="auth-banner">
+                <h2 style="color: var(--accent-neon);">Добавить свой проект</h2>
+                <p style="color: var(--text-dim); font-size: 0.85rem;">Заполните карточку вашего предложения</p>
+            </div>
+            <form onsubmit="handleCreateProject(event)">
+                <div class="form-group">
+                    <label>Название проекта</label>
+                    <input type="text" id="newProjTitle" placeholder="Например: Telegram Бот-магазин" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Категория / Тег</label>
+                    <select id="newProjTag" required>
+                        <option value="TG Bot">TG Bot</option>
+                        <option value="3D Model">3D Model (Blender)</option>
+                        <option value="Сайт">Сайт</option>
+                        <option value="Софт">Софт / Программа</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Описание проекта и что хотите взамен</label>
+                    <textarea id="newProjDesc" placeholder="Опишите функции вашего проекта и на что именно готовы его обменять..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit btn-submit-cyber">Опубликовать проект</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= МОДАЛЬНОЕ ОКНО ПРОСМОТРА ПРОЕКТА ================= -->
+    <div class="modal-overlay" id="projectModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('projectModal')">&times;</button>
+            <h2 id="modalTitle" style="margin-bottom: 10px; color: var(--accent-pink);">Детали проекта</h2>
+            <p id="modalDesc" style="color: var(--text-dim); margin-bottom: 20px; line-height: 1.5; font-size: 0.95rem;"></p>
+
+            <div style="border-top: 1px solid var(--card-border); padding-top: 15px;">
+                <h4 style="margin-bottom: 10px; color: #fff;">Информация об авторе:</h4>
+                <p id="modalAuthor" style="font-weight: 700; font-size: 1.1rem;"></p>
+                <p id="modalCountry" style="color: var(--text-dim); font-size: 0.9rem; margin-top: 4px;"></p>
+                <p id="modalPhone" style="color: var(--text-dim); font-size: 0.9rem; margin-top: 4px;"></p>
+                <p id="modalTgUser" style="color: var(--accent-neon); font-size: 0.95rem; margin-top: 4px; font-weight: 600;"></p>
+
+                <a id="modalTgBtn" href="" target="_blank" class="btn-tg-contact">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.198 2.433a2.242 2.242 0 0 0-1.022.215l-8.6 6.554c-1.84 1.4-3.5 1.7-4.1.8-.7-1.1.5-2.9 1.4-3.9L16.2 1.6s.4-.3.1-.5c-.3-.2-1 .1-1 .1L4.8 7.3s-1.8.9-1.3 2.6c.5 1.7 3.5 2.6 3.5 2.6s2.5 4.3 3.8 6.2c.8 1.1 1.8 1.1 2.4.2l3-4.2 4.4 3.3s1.2.7 2.2.1c.9-.6 1.1-2 1.1-2l2.6-12.7s.3-1.4-.7-1.87z"/></svg>
+                    Написать в Telegram
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= СНИППЕТЫ СКРИПТОВ ================= -->
+    <script>
+        let currentUser = null;
+
+        const projectsList = [
+            {
+                title: 'Telegram Бот-магазин',
+                desc: 'Готовый бот на Python (Aiogram 3) с системой автовыдачи товара, оплаты и функциональной админкой. Ищу обмен на качественную 3D модель авто.',
+                tag: 'TG Bot',
+                name: 'Алексей',
+                surname: 'Иванов',
+                country: 'Россия',
+                phone: '+7 (999) 111-22-33',
+                tg: 'alex_dev'
+            },
+            {
+                title: 'Киберпанк Самурай 3D',
+                desc: 'Высокополигональная 3D модель самурая для Blender (FBX, OBJ, Blend). Обменяю на интересные автопостеры или ТГ скрипты.',
+                tag: '3D Model',
+                name: 'Дмитрий',
+                surname: 'Смирнов',
+                country: 'Казахстан',
+                phone: '+7 (999) 222-33-44',
+                tg: 'blender_master'
+            },
+            {
+                title: 'Лендинг Портфолио',
+                desc: 'Адаптивный фронтенд сайт-портфолио с неон-эффектами. Хочу обменять на парсеры или софт под Windows.',
+                tag: 'Сайт',
+                name: 'Иван',
+                surname: 'Петров',
+                country: 'Узбекистан',
+                phone: '+7 (999) 333-44-55',
+                tg: 'ivan_web'
+            }
+        ];
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function openProject(title, desc, name, surname, phone, tg, country) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('modalAuthor').innerText = name + ' ' + surname;
+            document.getElementById('modalCountry').innerText = '🌍 Страна: ' + country;
+            document.getElementById('modalPhone').innerText = '📞 Тел: ' + phone;
+            document.getElementById('modalTgUser').innerText = '✈️ Telegram: @' + tg.replace('@','');
+            document.getElementById('modalTgBtn').href = 'https://t.me/' + tg.replace('@','');
+
+            const isDashboard = document.getElementById('pageDashboard').style.display === 'block';
+            document.getElementById('modalTitle').style.color = isDashboard ? 'var(--accent-neon)' : 'var(--accent-pink)';
+
+            openModal('projectModal');
+        }
+
+        function renderDashboardGrid() {
+            const dashboardGrid = document.getElementById('dashboardGrid');
+            dashboardGrid.innerHTML = '';
+
+            projectsList.forEach(proj => {
+                const cardHtml = `
+                    <div class="card" onclick="openProject('${proj.title.replace(/'/g, "\\'")}', '${proj.desc.replace(/'/g, "\\'")}', '${proj.name}', '${proj.surname}', '${proj.phone}', '${proj.tg}', '${proj.country}')">
+                        <div>
+                            <span class="card-tag">${proj.tag}</span>
+                            <h3 class="card-title">${proj.title}</h3>
+                            <p class="card-desc">${proj.desc}</p>
+                        </div>
+                        <div class="author-box">
+                            <div class="author-name">${proj.name} ${proj.surname}</div>
+                            <div class="author-info-item">🌍 ${proj.country}</div>
+                            <div class="author-info-item">📞 ${proj.phone}</div>
+                            <div class="author-info-item">✈️ <a href="https://t.me/${proj.tg}" target="_blank" class="author-tg-link">@${proj.tg}</a></div>
+                        </div>
+                    </div>
+                `;
+                dashboardGrid.innerHTML += cardHtml;
+            });
+        }
+
+        // РЕГИСТРАЦИЯ
+        function handleRegistration(e) {
+            e.preventDefault();
+
+            currentUser = {
+                name: document.getElementById('regName').value,
+                surname: document.getElementById('regSurname').value,
+                country: document.getElementById('regCountry').value,
+                phone: document.getElementById('regPhone').value,
+                tg: document.getElementById('regTg').value.replace('@','')
+            };
+
+            closeModal('regModal');
+
+            document.getElementById('pageSakura').style.display = 'none';
+            document.getElementById('pageDashboard').style.display = 'block';
+
+            document.getElementById('userNameHeader').innerText = currentUser.name + ' ' + currentUser.surname;
+            document.getElementById('userAvatar').innerText = currentUser.name.charAt(0).toUpperCase();
+
+            renderDashboardGrid();
+            initCyberCanvas();
+        }
+
+        // СОЗДАНИЕ И ДОБАВЛЕНИЕ НОВОГО ПРОЕКТА
+        function handleCreateProject(e) {
+            e.preventDefault();
+
+            if (!currentUser) return;
+
+            const newProject = {
+                title: document.getElementById('newProjTitle').value,
+                tag: document.getElementById('newProjTag').value,
+                desc: document.getElementById('newProjDesc').value,
+                name: currentUser.name,
+                surname: currentUser.surname,
+                country: currentUser.country,
+                phone: currentUser.phone,
+                tg: currentUser.tg
+            };
+
+            // Добавляем проект в начало списка
+            projectsList.unshift(newProject);
+
+            // Очищаем форму и закрываем окно
+            document.getElementById('newProjTitle').value = '';
+            document.getElementById('newProjDesc').value = '';
+            closeModal('addProjectModal');
+
+            // Перерисовываем карточки
+            renderDashboardGrid();
+        }
+
+        // --- ЖИВОЙ ФОН 1: САКУРА ---
+        const sakuraCanvas = document.getElementById('sakuraCanvas');
+        const sCtx = sakuraCanvas.getContext('2d');
+
+        function resizeSakura() {
+            sakuraCanvas.width = window.innerWidth;
+            sakuraCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeSakura);
+        resizeSakura();
+
+        const petals = [];
+        for (let i = 0; i < 35; i++) {
+            petals.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * -window.innerHeight,
+                size: Math.random() * 8 + 5,
+                speedY: Math.random() * 1.5 + 0.8,
+                speedX: Math.random() * 1 - 0.5,
+                angle: Math.random() * 360,
+                spin: Math.random() * 2 - 1,
+                opacity: Math.random() * 0.7 + 0.3
+            });
+        }
+
+        function animateSakura() {
+            if (document.getElementById('pageSakura').style.display !== 'none') {
+                sCtx.clearRect(0, 0, sakuraCanvas.width, sakuraCanvas.height);
+                petals.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += p.spin;
+                    if (p.y > sakuraCanvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * sakuraCanvas.width;
+                    }
+                    sCtx.save();
+                    sCtx.translate(p.x, p.y);
+                    sCtx.rotate((p.angle * Math.PI) / 180);
+                    sCtx.beginPath();
+                    sCtx.ellipse(0, 0, p.size, p.size / 2, 0, 0, Math.PI * 2);
+                    sCtx.fillStyle = `rgba(255, 183, 197, ${p.opacity})`;
+                    sCtx.fill();
+                    sCtx.restore();
+                });
+            }
+            requestAnimationFrame(animateSakura);
+        }
+        animateSakura();
+
+        // --- ЖИВОЙ ФОН 2: КИБЕРПАНК СЕТКА ---
+        let cyberInitialized = false;
+        function initCyberCanvas() {
+            if (cyberInitialized) return;
+            cyberInitialized = true;
+
+            const cyberCanvas = document.getElementById('cyberCanvas');
+            const cCtx = cyberCanvas.getContext('2d');
+
+            function resizeCyber() {
+                cyberCanvas.width = window.innerWidth;
+                cyberCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCyber);
+            resizeCyber();
+
+            const nodes = [];
+            for (let i = 0; i < 50; i++) {
+                nodes.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    vx: (Math.random() - 0.5) * 1.2,
+                    vy: (Math.random() - 0.5) * 1.2,
+                    radius: Math.random() * 2 + 1.5
+                });
+            }
+
+            function animateCyber() {
+                cCtx.clearRect(0, 0, cyberCanvas.width, cyberCanvas.height);
+
+                for (let i = 0; i < nodes.length; i++) {
+                    let nodeA = nodes[i];
+                    nodeA.x += nodeA.vx;
+                    nodeA.y += nodeA.vy;
+
+                    if (nodeA.x < 0 || nodeA.x > cyberCanvas.width) nodeA.vx *= -1;
+                    if (nodeA.y < 0 || nodeA.y > cyberCanvas.height) nodeA.vy *= -1;
+
+                    cCtx.beginPath();
+                    cCtx.arc(nodeA.x, nodeA.y, nodeA.radius, 0, Math.PI * 2);
+                    cCtx.fillStyle = '#00f2fe';
+                    cCtx.fill();
+
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        let nodeB = nodes[j];
+                        let dist = Math.hypot(nodeA.x - nodeB.x, nodeA.y - nodeB.y);
+                        if (dist < 130) {
+                            cCtx.beginPath();
+                            cCtx.moveTo(nodeA.x, nodeA.y);
+                            cCtx.lineTo(nodeB.x, nodeB.y);
+                            cCtx.strokeStyle = `rgba(0, 242, 254, ${1 - dist / 130})`;
+                            cCtx.lineWidth = 0.6;
+                            cCtx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animateCyber);
+            }
+            animateCyber();
+        }
+    </script>
+</body>
+</html>
